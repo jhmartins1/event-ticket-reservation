@@ -110,4 +110,45 @@ export class ReservationsService {
         });
     }
 
+    async cancel(reservationId: string): Promise<ReservationEntity> {
+        const em = this.reservationRepository.getEntityManager();
+
+        return em.transactional(async (tx) => {
+            const reservation = await tx.findOne(
+                ReservationEntity,
+                { id: reservationId },
+                { lockMode: LockMode.PESSIMISTIC_WRITE },
+            )
+
+            if (!reservation) {
+                throw new NotFoundException('Reservation not found');
+            }
+
+            if (
+                reservation.status === ReservationStatus.CANCELLED ||
+                reservation.status === ReservationStatus.EXPIRED
+            ) {
+                throw new ConflictException('Reservation cannot be cancelled');
+            }
+
+
+            if (
+                reservation.status === ReservationStatus.PENDING &&
+                reservation.expiresAt <= new Date()
+            ) {
+                reservation.status = ReservationStatus.EXPIRED;
+                await tx.flush();
+
+                return reservation;
+            }
+
+
+            reservation.status = ReservationStatus.CANCELLED
+
+            await tx.flush()
+
+            return reservation;
+        })
+    }
+
 }

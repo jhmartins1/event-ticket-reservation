@@ -27,4 +27,11 @@ export class ReservationsController {
     ) {
         return this.reservationsService.confirm(id);
     }
+
+    @Post(':id/cancel')
+    cancel(
+        @Param('id', ParseUUIDPipe) id: string,
+    ) {
+        return this.reservationsService.cancel(id);
+    }
 }
