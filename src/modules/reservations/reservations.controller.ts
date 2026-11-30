@@ -5,6 +5,7 @@ import {
     Param,
     ParseUUIDPipe,
     Post,
+    Get
 } from '@nestjs/common';
 
 import { ReservationsService } from './reservations.service.js';
@@ -33,5 +34,12 @@ export class ReservationsController {
         @Param('id', ParseUUIDPipe) id: string,
     ) {
         return this.reservationsService.cancel(id);
+    }
+
+    @Get(':id')
+    findOne(
+        @Param('id', ParseUUIDPipe) id: string,
+    ) {
+        return this.reservationsService.findOne(id)
     }
 }

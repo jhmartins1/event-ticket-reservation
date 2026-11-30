@@ -152,6 +152,18 @@ export class ReservationsService {
         })
     }
 
+    async findOne(reservationId: string): Promise<ReservationEntity> {
+        const reservation = await this.reservationRepository.findOne(
+            { id: reservationId }
+        );
+
+        if (!reservation) {
+            throw new NotFoundException('Reservation not found');
+        }
+
+        return reservation;
+    }
+
     @Cron('* * * * *')
     async expireReservations(): Promise<void> {
         const now = new Date();
