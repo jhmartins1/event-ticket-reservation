@@ -13,6 +13,7 @@ import { ReservationEntity } from './entities/reservation.entity.js';
 import { ReservationStatus } from './enums/reservation-status.enum.js';
 import { SeatEntity } from '../seats/entities/seat.entity.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
+import { Cron } from '@nestjs/schedule'
 
 @Injectable()
 export class ReservationsService {
@@ -149,6 +150,25 @@ export class ReservationsService {
 
             return reservation;
         })
+    }
+
+    @Cron('* * * * *')
+    async expireReservations(): Promise<void> {
+        const now = new Date();
+
+        const expiredCount = await this.reservationRepository.nativeUpdate(
+            {
+                status: ReservationStatus.PENDING,
+                expiresAt: { $lt: now }
+            },
+            {
+                status: ReservationStatus.EXPIRED,
+            },
+        );
+
+        if (expiredCount > 0) {
+            console.log(`${expiredCount} reservation(s) expired.`)
+        }
     }
 
 }
